@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HorizontalCard from "../components/HorizontalCard.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+
+const last_posts = posts.slice(0, 3);
+const top_projects = projects.slice(0, 3);
+---
+
+<BaseLayout sideBarActiveItemID="home">
+  <div class="pb-12 mt-5">
+    <div class="text-xl py-1">你好 👋</div>
+    <div class="text-5xl font-bold">我是 Baird Cheng</div>
+    <div class="text-3xl py-3 font-bold">AI 产品经理 / Agent 方向</div>
+    <div class="py-2">
+      <text class="text-lg">
+        18 天把一个消费决策 Agent 从机测 47 分改到 97 分（金奖），靠的不是调 prompt 的感觉，
+        而是评分函数、单变量实验和运行期证据。我习惯把每个项目都做成可评测、可复现、可追溯的闭环。
+      </text>
+    </div>
+    <div class="mt-8">
+      <a class="btn" href="/projects">看看项目</a>
+      <a href="mailto:you@example.com" class="btn btn-outline ml-5">联系我</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-2">精选项目</div>
+  </div>
+
+  {
+    top_projects.map((project) => (
+      <>
+        <HorizontalCard
+          title={project.data.title}
+          desc={project.data.description}
+          url={"/projects/" + project.slug}
+          target="_self"
+          badge={project.data.badge}
+        />
+        <div class="divider my-0" />
+      </>
+    ))
+  }
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-5 mt-10">最新文章</div>
+  </div>
+
+  {
+    last_posts.map((post) => (
+      <>
+        <HorizontalCard
+          title={post.data.title}
+          desc={post.data.description}
+          url={"/blog/" + post.slug}
+          target="_self"
+          badge={post.data.badge}
+          tags={post.data.tags}
+        />
+        <div class="divider my-0" />
+      </>
+    ))
+  }
+</BaseLayout>
