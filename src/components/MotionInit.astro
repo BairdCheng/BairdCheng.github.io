@@ -98,6 +98,18 @@
     initReveal();
     initCountUp();
     initProgressBar();
+
+    // 兜底：无论什么原因，1.8s 后强制显示所有待显现元素，
+    // 避免 JS 异常或观察器未触发导致内容永远不可见
+    window.setTimeout(function () {
+      document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(function (el) {
+        el.classList.add('is-visible');
+      });
+      document.querySelectorAll('[data-count]:not([data-counted])').forEach(function (el) {
+        el.dataset.counted = '1';
+        el.textContent = el.dataset.count;
+      });
+    }, 1800);
   }
 
   // 首次加载 + ViewTransitions 切换后都执行
