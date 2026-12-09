@@ -26,7 +26,7 @@ const params = Astro.params;
 ---
 
 <BaseLayout title={"Blog - " + params.tag} sideBarActiveItemID="blog">
-  <div class="mb-5">
+  <div class="mb-5" data-reveal>
     <h1 class="text-3xl w-full font-bold">文章 · {params.tag}</h1>
   </div>
   {
@@ -37,8 +37,8 @@ const params = Astro.params;
       </div>
     ) : (
       <ul>
-        {page.data.map((post) => (
-          <>
+        {page.data.map((post, i) => (
+          <div data-reveal style={`--reveal-delay:${i * 70}ms`}>
             <HorizontalCard
               title={post.data.title}
               img={post.data.heroImage}
@@ -49,7 +49,7 @@ const params = Astro.params;
               tags={post.data.tags}
             />
             <div class="divider my-0" />
-          </>
+          </div>
         ))}
       </ul>
     )

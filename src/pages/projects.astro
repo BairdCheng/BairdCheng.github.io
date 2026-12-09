@@ -7,7 +7,7 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 ---
 
 <BaseLayout title="项目" sideBarActiveItemID="projects">
-  <div class="mb-5">
+  <div class="mb-5" data-reveal>
     <h1 class="text-3xl w-full font-bold">项目</h1>
     <p class="py-2 text-base opacity-80">
       每个项目回答三件事：解决什么问题、为什么这么设计、怎么证明有效。点开看完整复盘。
@@ -15,8 +15,8 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
   </div>
 
   {
-    projects.map((project) => (
-      <>
+    projects.map((project, i) => (
+      <div data-reveal style={`--reveal-delay:${i * 70}ms`}>
         <HorizontalCard
           title={project.data.title}
           desc={project.data.description}
@@ -25,7 +25,7 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
           badge={project.data.badge}
         />
         <div class="divider my-0" />
-      </>
+      </div>
     ))
   }
 </BaseLayout>

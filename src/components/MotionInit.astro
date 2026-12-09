@@ -1,0 +1,111 @@
+---
+// 动效初始化：滚动显现 / 数字递增 / 阅读进度
+// 用 astro:page-load 兼容 ViewTransitions 的页面切换
+---
+
+<script>
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initReveal() {
+    const items = document.querySelectorAll('[data-reveal]:not(.is-visible)');
+    if (!items.length) return;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.06 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+
+  function initCountUp() {
+    const nodes = document.querySelectorAll('[data-count]:not([data-counted])');
+    if (!nodes.length) return;
+
+    const render = (el, value) => {
+      const decimals = (el.dataset.count.split('.')[1] || '').length;
+      el.textContent = Number(value).toFixed(decimals);
+    };
+
+    const animate = (el) => {
+      el.dataset.counted = '1';
+      const target = parseFloat(el.dataset.count);
+      if (isNaN(target)) return;
+      if (reduceMotion) {
+        render(el, target);
+        return;
+      }
+      const duration = 1000;
+      const start = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - k, 3);
+        render(el, target * eased);
+        if (k < 1) requestAnimationFrame(step);
+        else render(el, target);
+      };
+      requestAnimationFrame(step);
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      nodes.forEach(animate);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animate(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+    nodes.forEach((el) => io.observe(el));
+  }
+
+  function initProgressBar() {
+    const bar = document.getElementById('scroll-progress');
+    if (!bar) return;
+    if (reduceMotion) {
+      bar.style.display = 'none';
+      return;
+    }
+    const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      bar.style.width = max > 0 ? ((doc.scrollTop / max) * 100).toFixed(2) + '%' : '0%';
+    };
+    document.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  function boot() {
+    initReveal();
+    initCountUp();
+    initProgressBar();
+  }
+
+  // 首次加载 + ViewTransitions 切换后都执行
+  document.addEventListener('astro:page-load', boot);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
+</script>

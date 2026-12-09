@@ -13,7 +13,7 @@ const { page } = Astro.props;
 ---
 
 <BaseLayout title="文章" sideBarActiveItemID="blog">
-  <div class="mb-5">
+  <div class="mb-5" data-reveal>
     <h1 class="text-3xl w-full font-bold">文章</h1>
     <p class="py-2 text-base opacity-80">写复盘、评测和方法论。</p>
   </div>
@@ -26,8 +26,8 @@ const { page } = Astro.props;
       </div>
     ) : (
       <ul>
-        {page.data.map((post) => (
-          <>
+        {page.data.map((post, i) => (
+          <div data-reveal style={`--reveal-delay:${i * 70}ms`}>
             <HorizontalCard
               title={post.data.title}
               img={post.data.heroImage}
@@ -38,7 +38,7 @@ const { page } = Astro.props;
               tags={post.data.tags}
             />
             <div class="divider my-0" />
-          </>
+          </div>
         ))}
       </ul>
     )

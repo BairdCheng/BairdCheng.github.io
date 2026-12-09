@@ -1,0 +1,85 @@
+/* 动效层：滚动显现 / 悬停反馈 / 阅读进度 / 数字递增
+   原则：全部尊重 prefers-reduced-motion；不引第三方库，纯 CSS + 原生 JS */
+
+/* ---------- 1. 滚动显现 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.72s cubic-bezier(0.22, 0.68, 0.3, 1),
+      transform 0.72s cubic-bezier(0.22, 0.68, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 2. 卡片悬停 ---------- */
+.card-hover {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.68, 0.3, 1),
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.35);
+  }
+}
+/* 悬停时标题下划线绘制 */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.32s cubic-bezier(0.22, 0.68, 0.3, 1);
+}
+.card-hover:hover .link-underline {
+  background-size: 100% 1px;
+}
+
+/* ---------- 3. 顶部阅读进度条 ---------- */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  z-index: 60;
+  background: oklch(var(--p));
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scroll-progress {
+    display: none;
+  }
+}
+
+/* ---------- 4. 数字 ---------- */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 5. 平滑滚动 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- 6. 导航项悬停 ---------- */
+.menu li > a {
+  transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu li > a:hover {
+    background-color: oklch(var(--b3));
+    padding-left: 1.15rem;
+  }
+}

@@ -8,61 +8,117 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 
 const last_posts = posts.slice(0, 3);
 const top_projects = projects.slice(0, 3);
+
+const stats = [
+  { value: 97, suffix: "/100", label: "千问 Arena 机测峰值" },
+  { value: 92.88, suffix: "", label: "金奖评奖口径得分" },
+  { value: 18, suffix: " 天", label: "47 → 97 完整迭代" },
+  { value: 1059, suffix: "", label: "条测试用例全绿" },
+];
 ---
 
 <BaseLayout sideBarActiveItemID="home">
-  <div class="pb-12 mt-5">
-    <div class="text-xl py-1">你好 👋</div>
-    <h1 class="text-5xl font-bold">我是 Baird Cheng</h1>
-    <div class="text-3xl py-3 font-bold">AI 产品经理 / Agent 方向</div>
-    <div class="py-2">
-      <p class="text-lg">
-        18 天把一个消费决策 Agent 从机测 47 分改到 97 分（金奖），靠的不是调 prompt 的感觉，
-        而是评分函数、单变量实验和运行期证据。我习惯把每个项目都做成可评测、可复现、可追溯的闭环。
-      </p>
+  <!-- Hero -->
+  <section class="pt-2 pb-14" data-reveal>
+    <div
+      class="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-base-200/70 border border-base-300"
+      data-reveal
+      style="--reveal-delay:60ms"
+    >
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-success"></span>
+      求职中 · AI 产品经理 / Agent 方向
     </div>
-    <div class="mt-8">
-      <a class="btn" href="/projects">看看项目</a>
-      <a href="mailto:727113662@qq.com" class="btn btn-outline ml-5">联系我</a>
+
+    <h1
+      class="text-5xl md:text-6xl font-bold tracking-tight mt-6 leading-[1.1]"
+      data-reveal
+      style="--reveal-delay:120ms"
+    >
+      我是 Baird Cheng
+    </h1>
+
+    <p
+      class="text-2xl md:text-3xl font-semibold opacity-80 mt-3"
+      data-reveal
+      style="--reveal-delay:180ms"
+    >
+      用工程和评测的确定性，把 Agent 的下限拉高
+    </p>
+
+    <p class="text-base md:text-lg opacity-75 mt-5 max-w-[46em] leading-relaxed"
+       data-reveal
+       style="--reveal-delay:240ms">
+      18 天把一个消费决策 Agent 从机测 47 分改到 97 分（金奖），靠的不是调 prompt 的感觉，
+      而是评分函数、单变量实验和运行期证据。我习惯把每个项目都做成可评测、可复现、可追溯的闭环。
+    </p>
+
+    <!-- 数字条 -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-7 mt-10 pt-8 border-t border-base-300"
+         data-reveal
+         style="--reveal-delay:300ms">
+      {
+        stats.map((s) => (
+          <div>
+            <div class="text-3xl md:text-4xl font-bold stat-num">
+              <span data-count={s.value}>{s.value.toLocaleString()}</span>
+              {s.suffix && <span class="text-base font-normal opacity-60">{s.suffix}</span>}
+            </div>
+            <div class="text-xs md:text-sm opacity-60 mt-1.5 leading-snug">{s.label}</div>
+          </div>
+        ))
+      }
     </div>
-  </div>
 
-  <div>
-    <h2 class="text-3xl w-full font-bold mb-2">精选项目</h2>
-  </div>
+    <div class="flex flex-wrap gap-3 mt-10" data-reveal style="--reveal-delay:360ms">
+      <a class="btn card-hover" href="/projects">看看项目</a>
+      <a href="mailto:727113662@qq.com" class="btn btn-outline card-hover">联系我</a>
+    </div>
+  </section>
 
-  {
-    top_projects.map((project) => (
-      <>
-        <HorizontalCard
-          title={project.data.title}
-          desc={project.data.description}
-          url={"/projects/" + project.slug}
-          target="_self"
-          badge={project.data.badge}
-        />
-        <div class="divider my-0" />
-      </>
-    ))
-  }
+  <!-- 精选项目 -->
+  <section class="pt-2">
+    <div class="flex items-baseline justify-between mb-4" data-reveal>
+      <h2 class="text-2xl font-bold">精选项目</h2>
+      <a href="/projects" class="text-sm opacity-60 hover:opacity-100 transition-opacity">全部 →</a>
+    </div>
 
-  <div>
-    <h2 class="text-3xl w-full font-bold mb-5 mt-10">最新文章</h2>
-  </div>
+    {
+      top_projects.map((project, i) => (
+        <div data-reveal style={`--reveal-delay:${i * 80}ms`}>
+          <HorizontalCard
+            title={project.data.title}
+            desc={project.data.description}
+            url={"/projects/" + project.slug}
+            target="_self"
+            badge={project.data.badge}
+          />
+          <div class="divider my-0" />
+        </div>
+      ))
+    }
+  </section>
 
-  {
-    last_posts.map((post) => (
-      <>
-        <HorizontalCard
-          title={post.data.title}
-          desc={post.data.description}
-          url={"/blog/" + post.slug}
-          target="_self"
-          badge={post.data.badge}
-          tags={post.data.tags}
-        />
-        <div class="divider my-0" />
-      </>
-    ))
-  }
+  <!-- 最新文章 -->
+  <section class="pt-6">
+    <div class="flex items-baseline justify-between mb-4" data-reveal>
+      <h2 class="text-2xl font-bold">最新文章</h2>
+      <a href="/blog/" class="text-sm opacity-60 hover:opacity-100 transition-opacity">全部 →</a>
+    </div>
+
+    {
+      last_posts.map((post, i) => (
+        <div data-reveal style={`--reveal-delay:${i * 80}ms`}>
+          <HorizontalCard
+            title={post.data.title}
+            desc={post.data.description}
+            url={"/blog/" + post.slug}
+            target="_self"
+            badge={post.data.badge}
+            tags={post.data.tags}
+          />
+          <div class="divider my-0" />
+        </div>
+      ))
+    }
+  </section>
 </BaseLayout>
